@@ -556,7 +556,6 @@
 
       if (save && REMEMBER_LAST_LOCATION && loc.id !== "custom") safeStorage("set", loc.id);
 
-      // Cập nhật link để chia sẻ được: ?loc=thuan-hoa
       if (loc.id !== "custom") {
         const url = new URL(window.location.href);
         url.searchParams.delete("lat");
@@ -576,27 +575,18 @@
 
       select.addEventListener("change", () => selectLocation(select.value));
 
-      // Nút "Thử lại" (được tạo động)
       document.addEventListener("click", (e) => {
         if (e.target.closest("#btnRetry")) loadWeather();
       });
 
-      // Thứ tự ưu tiên: ?loc= → ?lat&lon cũ → lần chọn trước → Vinh Phú
-      const fromUrl = urlParams.get("loc");
       const saved = REMEMBER_LAST_LOCATION ? safeStorage("get") : null;
       let initialId = DEFAULT_LOCATION_ID;
-      if (LOCATIONS.some((l) => l.id === fromUrl)) initialId = fromUrl;
-      else if (LOCATIONS.some((l) => l.id === "custom")) initialId = "custom";
+      if (LOCATIONS.some((l) => l.id === "custom")) initialId = "custom";
       else if (LOCATIONS.some((l) => l.id === saved)) initialId = saved;
 
       selectLocation(initialId, { save: false });
     }
-
     initLocationPicker();
-
-    // ==========================================
-    // TÍCH HỢP PWA (AUTOMATIC INLINE PWA SETUP)
-    // ==========================================
     const manifestData = {
       "name": "Dự Báo Thời Tiết",
       "short_name": "Thời Tiết",
