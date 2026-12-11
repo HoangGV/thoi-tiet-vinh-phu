@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dự Báo Thời Tiết</title>
-  
+
   <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,14 +44,12 @@
       transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    /* Header Styling */
+    /* Header */
     .location-title {
       font-weight: 700;
       font-size: 1.6rem;
       letter-spacing: -0.5px;
-      background: #ffffff;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
 
     .date-subtitle {
@@ -59,31 +57,72 @@
       font-size: 0.95rem;
     }
 
-    /* Weather Icon */
-    .weather-icon-lg {
-      width: 64px;
-      height: 64px;
-      object-fit: contain;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    /* Location picker */
+    .location-picker {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.25rem 0.5rem 0.25rem 1.1rem;
     }
 
-    .weather-icon-sm {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    .location-picker .bi-geo-alt-fill {
+      color: #38bdf8;
+      font-size: 1.15rem;
     }
 
-    /* Custom Mobile Ordering Layout for Today's Forecast */
+    .location-picker .form-select {
+      background-color: transparent;
+      border: 0;
+      color: #f8fafc;
+      font-weight: 600;
+      box-shadow: none;
+      cursor: pointer;
+      padding-top: 0.7rem;
+      padding-bottom: 0.7rem;
+    }
+
+    .location-picker:focus-within {
+      border-color: #38bdf8;
+    }
+
+    .location-picker .form-select option {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    /* Weather icon (ảnh từ KTTV hoặc icon dự phòng) */
+    .wicon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .wicon-lg { width: 64px; height: 64px; font-size: 3.2rem; }
+    .wicon-sm { width: 48px; height: 48px; font-size: 2.4rem; }
+
+    .wicon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .wicon-img,
+    .wicon .bi {
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+    }
+
+    /* Mobile: khung giờ cao hơn nằm trên */
     .today-forecast-container {
       display: flex;
-      flex-direction: column-reverse; /* Mobile: Khung giờ cao hơn (item 2) ở trên */
+      flex-direction: column-reverse;
       gap: 1rem;
     }
 
     @media (min-width: 768px) {
       .today-forecast-container {
-        flex-direction: row; /* Desktop: Khung giờ xếp ngang bình thường */
+        flex-direction: row;
       }
     }
 
@@ -92,13 +131,19 @@
       padding: 1.5rem;
     }
 
+    .hour-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
     .temp-big {
       font-size: 2.25rem;
       font-weight: 700;
       color: #38bdf8;
     }
 
-    /* 10-Day Horizontal Scrollbar */
+    /* 10 ngày: thanh cuộn ngang */
     .daily-slider {
       display: flex;
       gap: 1rem;
@@ -108,19 +153,9 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .daily-slider::-webkit-scrollbar {
-      height: 6px;
-    }
-
-    .daily-slider::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 10px;
-    }
-
-    .daily-slider::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-    }
+    .daily-slider::-webkit-scrollbar { height: 6px; }
+    .daily-slider::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+    .daily-slider::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
 
     .daily-card {
       flex: 0 0 160px;
@@ -134,7 +169,6 @@
       transform: translateY(-2px);
     }
 
-    /* Detail Badge Style */
     .weather-badge {
       font-size: 0.85rem;
       color: #cbd5e1;
@@ -143,19 +177,29 @@
       gap: 0.35rem;
     }
 
-    /* Install PWA Button */
+    .state-card {
+      padding: 1.5rem;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
     #btnInstall {
       display: none;
       border-radius: 50px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glass-card { transition: none; }
+      .daily-card:hover { transform: none; }
     }
   </style>
 </head>
 <body>
 
   <div class="container py-4" style="max-width: 800px;">
-    
+
     <!-- Top Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
       <div>
         <h1 class="location-title mb-1" id="stationName">Đang tải địa điểm...</h1>
         <div class="date-subtitle" id="currentDateText">--/--/----</div>
@@ -165,16 +209,20 @@
       </button>
     </div>
 
+    <!-- Chọn địa điểm -->
+    <div class="glass-card location-picker mb-4">
+      <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+      <label for="locationSelect" class="visually-hidden">Chọn địa điểm</label>
+      <select id="locationSelect" class="form-select"></select>
+    </div>
+
     <!-- Section 1: Dự Báo Trong Ngày -->
     <div class="mb-5">
       <div class="d-flex align-items-center gap-2 mb-3">
         <i class="bi bi-clock-history fs-5 text-info"></i>
         <h2 class="h5 mb-0 fw-semibold">Dự báo trong ngày</h2>
       </div>
-
-      <div id="todayContainer" class="today-forecast-container">
-        <!-- Render Javascript ở đây -->
-      </div>
+      <div id="todayContainer" class="today-forecast-container"></div>
     </div>
 
     <!-- Section 2: Dự Báo 10 Ngày Tới -->
@@ -183,167 +231,365 @@
         <i class="bi bi-calendar-week fs-5 text-info"></i>
         <h2 class="h5 mb-0 fw-semibold">Dự báo 10 ngày tới</h2>
       </div>
-
-      <div class="daily-slider" id="dailySlider">
-        <!-- Render Javascript ở đây -->
-      </div>
+      <div class="daily-slider" id="dailySlider"></div>
     </div>
 
   </div>
 
   <script>
-    const BASE_ICON_URL = "https://kttv.gov.vn/";
+    // =========================================================
+    // CẤU HÌNH
+    // =========================================================
+    const ICON_ORIGIN = "https://kttv.gov.vn/";
+    const API_BASE = "https://khituongvietnam.gov.vn/WeatherApiService/api/forecast";
+    const DEFAULT_LOCATION_ID = "vinh-phu";
+    const REMEMBER_LAST_LOCATION = true; // false = lần nào mở cũng quay về Vinh Phú
+    const STORAGE_KEY = "weather:lastLocation";
 
-    // Lấy lat, lon từ URL (Default Vinh Phu nếu không có)
+    const LOCATIONS = [
+      { id: "vinh-phu",  name: "Vinh Phú",  province: "Nghệ An",  lat: "18.705688", lon: "105.6846" },
+      { id: "thuan-hoa", name: "Thuận Hóa", province: "Huế",      lat: "16.467221", lon: "107.597789" },
+      { id: "hai-chau",  name: "Hải Châu",  province: "Đà Nẵng",  lat: "16.069358", lon: "108.216648" },
+      { id: "dong-hoi",  name: "Đồng Hới",  province: "Quảng Trị", lat: "17.458722", lon: "106.614526" },
+      { id: "thanh-sen", name: "Thành Sen", province: "Hà Tĩnh",  lat: "18.333425", lon: "105.907911" }
+    ];
+
+    // Hỗ trợ link cũ dạng ?lat=...&lon=... (thêm thành mục "Tọa độ tùy chỉnh")
     const urlParams = new URLSearchParams(window.location.search);
-    const lat = urlParams.get("lat") || "18.705688";
-    const lon = urlParams.get("lon") || "105.6846";
-    const API_URL = `https://khituongvietnam.gov.vn/WeatherApiService/api/forecast?lat=${lat}&lon=${lon}`;
+    const customLat = parseFloat(urlParams.get("lat"));
+    const customLon = parseFloat(urlParams.get("lon"));
+    if (Number.isFinite(customLat) && Number.isFinite(customLon)) {
+      LOCATIONS.push({
+        id: "custom",
+        name: "Tọa độ tùy chỉnh",
+        province: `${customLat}, ${customLon}`,
+        lat: String(customLat),
+        lon: String(customLon)
+      });
+    }
 
-    // Helper Format Date
+    // =========================================================
+    // TIỆN ÍCH
+    // =========================================================
+    const $ = (id) => document.getElementById(id);
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+
+    const isNum = (v) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+    const fmt = (v, suffix = "") => (isNum(v) ? `${Math.round(Number(v))}${suffix}` : "--");
+
+    function safeStorage(action, value) {
+      try {
+        if (action === "get") return localStorage.getItem(STORAGE_KEY);
+        if (action === "set") localStorage.setItem(STORAGE_KEY, value);
+      } catch (e) { /* trình duyệt chặn storage: bỏ qua */ }
+      return null;
+    }
+
     function formatDateString(dateStr) {
       const d = new Date(dateStr);
       const day = String(d.getDate()).padStart(2, "0");
       const month = String(d.getMonth() + 1).padStart(2, "0");
-      const year = d.getFullYear();
-      return `${day}-${month}-${year}`;
+      return `${day}-${month}-${d.getFullYear()}`;
     }
 
     function getVietnameseDay(dateObj) {
       const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-      const dayName = days[dateObj.getDay()];
       const dd = String(dateObj.getDate()).padStart(2, "0");
       const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-      return { dayName, dateFormatted: `${dd}/${mm}` };
+      return { dayName: days[dateObj.getDay()], dateFormatted: `${dd}/${mm}` };
     }
 
     function windDirection(deg) {
+      if (!isNum(deg)) return "--";
       const dirs = ["Bắc", "Đông Bắc", "Đông", "Đông Nam", "Nam", "Tây Nam", "Tây", "Tây Bắc"];
-      return dirs[Math.round(deg / 45) % 8];
+      return dirs[Math.round(Number(deg) / 45) % 8];
     }
 
-    // Logic tính toán các khung giờ cần hiển thị trong ngày
-    function getActiveHours() {
-      const currentHour = new Date().getHours();
-      if (currentHour < 7) {
-        return [1, 7];
-      } else if (currentHour < 13) {
-        return [7, 13];
-      } else if (currentHour < 19) {
-        return [13, 19];
-      } else {
-        return [19]; // Từ 19h trở đi chỉ hiển thị khung 19h
+    // =========================================================
+    // ICON THỜI TIẾT
+    // API thường trả Icon = "" và Weather_Text = "" (nhất là các khung giờ
+    // và hầu hết các ngày sau hôm nay). Khi đó dùng icon dự phòng suy ra từ
+    // Cloud / PoP; ảnh KTTV tải lỗi cũng tự chuyển sang icon dự phòng.
+    // =========================================================
+    function resolveIconUrl(path) {
+      if (!path || !String(path).trim()) return null;
+      try {
+        // Chấp nhận "Upload/...", "/Upload/..." hoặc URL đầy đủ
+        return new URL(String(path).trim().replace(/\\/g, "/"), ICON_ORIGIN).href;
+      } catch (e) {
+        return null;
       }
     }
 
-    // Render Khung giờ trong ngày
+    function describeWeather(item, isNight) {
+      const cloud = isNum(item.Cloud) ? Number(item.Cloud) : 0;
+      const pop = isNum(item.PoP) ? Number(item.PoP) : 0;
+      const prec = isNum(item.Prec) ? Number(item.Prec) : 0;
+
+      if (pop >= 60 && prec >= 10) return { icon: "bi-cloud-rain-heavy-fill", color: "#60a5fa", text: "Mưa to" };
+      if (pop >= 60) return { icon: "bi-cloud-rain-fill", color: "#38bdf8", text: "Có mưa" };
+      if (pop >= 30) return { icon: "bi-cloud-drizzle-fill", color: "#7dd3fc", text: "Có thể có mưa" };
+
+      if (cloud < 0.25) {
+        return isNight
+          ? { icon: "bi-moon-stars-fill", color: "#fde68a", text: "Trời quang" }
+          : { icon: "bi-sun-fill", color: "#fbbf24", text: "Trời nắng" };
+      }
+      if (cloud < 0.6) {
+        return isNight
+          ? { icon: "bi-cloud-moon-fill", color: "#cbd5e1", text: "Ít mây" }
+          : { icon: "bi-cloud-sun-fill", color: "#fcd34d", text: "Ít mây" };
+      }
+      if (cloud < 0.85) return { icon: "bi-cloud-fill", color: "#cbd5e1", text: "Nhiều mây" };
+      return { icon: "bi-clouds-fill", color: "#94a3b8", text: "Nhiều mây" };
+    }
+
+    function makeIcon(item, size, isNight) {
+      const info = describeWeather(item, isNight);
+      const wrap = document.createElement("span");
+      wrap.className = `wicon wicon-${size}`;
+
+      const showFallback = () => {
+        const i = document.createElement("i");
+        i.className = `bi ${info.icon}`;
+        i.style.color = info.color;
+        i.setAttribute("role", "img");
+        i.setAttribute("aria-label", info.text);
+        wrap.replaceChildren(i);
+      };
+
+      const url = resolveIconUrl(item.Icon);
+      if (!url) {
+        showFallback();
+        return wrap;
+      }
+
+      const img = new Image();
+      img.className = "wicon-img";
+      img.alt = item.Weather_Text || info.text;
+      img.referrerPolicy = "no-referrer"; // tránh bị chặn hotlink theo Referer
+      img.decoding = "async";
+      img.addEventListener("error", showFallback, { once: true });
+      img.src = url;
+      wrap.appendChild(img);
+      return wrap;
+    }
+
+    // =========================================================
+    // RENDER
+    // =========================================================
+    function getActiveHours() {
+      const h = new Date().getHours();
+      if (h < 7) return [1, 7];
+      if (h < 13) return [7, 13];
+      if (h < 19) return [13, 19];
+      return [19];
+    }
+
     function renderTodayForecast(hourlyData) {
-      const activeHours = getActiveHours();
-      const container = document.getElementById("todayContainer");
+      const container = $("todayContainer");
       container.innerHTML = "";
 
-      // Lọc các khung giờ phù hợp
-      const filtered = hourlyData.filter(item => activeHours.includes(item.ForecastHour));
+      if (hourlyData.length === 0) {
+        container.innerHTML = `<div class="glass-card state-card">Chưa có dữ liệu theo giờ cho địa điểm này.</div>`;
+        return;
+      }
 
-      filtered.forEach(item => {
+      const activeHours = getActiveHours();
+      let filtered = hourlyData.filter((item) => activeHours.includes(item.ForecastHour));
+      if (filtered.length === 0) filtered = hourlyData.slice(-1);
+
+      filtered.forEach((item) => {
+        const hour = Number(item.ForecastHour);
+        const isNight = hour < 6 || hour >= 18;
+        const info = describeWeather(item, isNight);
+
         const card = document.createElement("div");
         card.className = "glass-card today-card";
-        
         card.innerHTML = `
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="badge bg-info bg-opacity-20 text-dark px-3 py-2 rounded-pill fs-6 fw-semibold">
-              <i class="bi bi-clock me-1"></i>${item.ForecastHour}:00
+            <span class="badge hour-badge px-3 py-2 rounded-pill fs-6 fw-semibold">
+              <i class="bi bi-clock me-1"></i>${String(hour).padStart(2, "0")}:00
             </span>
-            <img src="${BASE_ICON_URL}${item.Icon}" alt="${item.Weather_Text}" class="weather-icon-lg">
+            <span class="icon-slot"></span>
           </div>
           <div class="d-flex justify-content-between align-items-end mb-3">
             <div>
-              <div class="temp-big">${item.T2m}°C</div>
-              <div class="text-light opacity-75 small">${item.Weather_Text || 'Dự báo thời tiết'}</div>
+              <div class="temp-big">${fmt(item.T2m, "°C")}</div>
+              <div class="text-light opacity-75 small">${esc(item.Weather_Text || info.text)}</div>
             </div>
           </div>
           <div class="row g-2 pt-2 border-top border-white border-opacity-10">
             <div class="col-6">
-              <div class="weather-badge"><i class="bi bi-droplet-fill text-primary"></i> Độ ẩm: ${item.RH}%</div>
+              <div class="weather-badge"><i class="bi bi-droplet-fill text-primary"></i> Độ ẩm: ${fmt(item.RH, "%")}</div>
             </div>
             <div class="col-6">
-              <div class="weather-badge"><i class="bi bi-cloud-rain-fill text-info"></i> Mưa: ${item.PoP}%</div>
+              <div class="weather-badge"><i class="bi bi-cloud-rain-fill text-info"></i> Mưa: ${fmt(item.PoP, "%")}</div>
             </div>
             <div class="col-6">
-              <div class="weather-badge"><i class="bi bi-wind text-success"></i> Gió: ${item.Speed} m/s</div>
+              <div class="weather-badge"><i class="bi bi-wind text-success"></i> Gió: ${isNum(item.Speed) ? esc(item.Speed) : "--"} m/s</div>
             </div>
             <div class="col-6">
               <div class="weather-badge"><i class="bi bi-compass text-warning"></i> Hướng: ${windDirection(item.Direction)}</div>
             </div>
           </div>
         `;
+        card.querySelector(".icon-slot").replaceWith(makeIcon(item, "lg", isNight));
         container.appendChild(card);
       });
     }
 
-    // Render Dự báo 10 ngày tới (Slidebar vuốt ngang)
     function render10DaysForecast(dailyData) {
-      const slider = document.getElementById("dailySlider");
+      const slider = $("dailySlider");
       slider.innerHTML = "";
 
+      if (dailyData.length === 0) {
+        slider.innerHTML = `<div class="glass-card state-card w-100">Chưa có dữ liệu dự báo ngày.</div>`;
+        return;
+      }
+
       dailyData.forEach((item, index) => {
-        const dateObj = new Date(item.ForecastDate);
-        const { dayName, dateFormatted } = getVietnameseDay(dateObj);
-        
+        const { dayName, dateFormatted } = getVietnameseDay(new Date(item.ForecastDate));
+        const info = describeWeather(item, false);
+
         const card = document.createElement("div");
         card.className = "glass-card daily-card";
-
         card.innerHTML = `
-          <div class="fw-bold text-light mb-0" style="font-size: 0.95rem;">${index === 0 ? 'Hôm nay' : dayName}</div>
+          <div class="fw-bold text-light mb-0" style="font-size: 0.95rem;">${index === 0 ? "Hôm nay" : dayName}</div>
           <div class="small text-light mb-2">${dateFormatted}</div>
-          <img src="${BASE_ICON_URL}${item.Icon}" alt="Icon" class="weather-icon-sm my-1">
+          <span class="icon-slot"></span>
           <div class="my-2">
-            <span class="fw-bold text-danger me-1">${item.Tmax}°</span>
-            <span class="text-info small">/ ${item.Tmin}°C</span>
+            <span class="fw-bold text-danger me-1">${fmt(item.Tmax, "°")}</span>
+            <span class="text-info small">/ ${fmt(item.Tmin, "°C")}</span>
           </div>
           <div class="small text-info mb-1 d-flex justify-content-center align-items-center gap-1">
-            <i class="bi bi-cloud-rain-fill"></i> ${item.PoP}%
+            <i class="bi bi-cloud-rain-fill"></i> ${fmt(item.PoP, "%")}
           </div>
           <div class="small text-light opacity-50" style="font-size: 0.75rem; line-height: 1.2;">
-            ${item.Weather_Text || ''}
+            ${esc(item.Weather_Text || info.text)}
           </div>
         `;
+        const slot = card.querySelector(".icon-slot");
+        const icon = makeIcon(item, "sm", false);
+        icon.classList.add("my-1");
+        slot.replaceWith(icon);
         slider.appendChild(card);
       });
     }
 
-    // Main Fetch Data Function
-    async function fetchWeatherData() {
+    function setLoading(loc) {
+      $("stationName").innerText = `Đang tải ${loc.name}...`;
+      $("currentDateText").innerText = "Đang cập nhật dự báo...";
+      $("todayContainer").innerHTML = `<div class="glass-card state-card"><div class="spinner-border spinner-border-sm text-info me-2" role="status"></div>Đang tải dữ liệu...</div>`;
+      $("dailySlider").innerHTML = "";
+    }
+
+    function showError(loc) {
+      $("stationName").innerText = `Không thể tải ${loc.name}`;
+      $("currentDateText").innerText = "Kiểm tra kết nối mạng rồi thử lại.";
+      $("todayContainer").innerHTML = `
+        <div class="glass-card state-card">
+          <div class="mb-3">Không tải được dữ liệu dự báo.</div>
+          <button type="button" class="btn btn-outline-info btn-sm" id="btnRetry">
+            <i class="bi bi-arrow-clockwise me-1"></i> Thử lại
+          </button>
+        </div>`;
+      $("dailySlider").innerHTML = "";
+    }
+
+    // =========================================================
+    // TẢI DỮ LIỆU & CHỌN ĐỊA ĐIỂM
+    // =========================================================
+    let currentLocation = null;
+    let requestSeq = 0;
+    let controller = null;
+
+    async function loadWeather() {
+      const loc = currentLocation;
+      const seq = ++requestSeq;
+      if (controller) controller.abort();
+      controller = new AbortController();
+
+      setLoading(loc);
+
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(`${API_BASE}?lat=${loc.lat}&lon=${loc.lon}`, {
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        
-        // Cập nhật thông tin địa điểm
-        if (json.Station) {
-          document.getElementById("stationName").innerText = `${json.Station.Name} - ${json.Station.ProvinceName}`;
-        }
+        if (seq !== requestSeq) return; // người dùng đã đổi địa điểm khác
+
+        const stationName = json.Station
+          ? `${json.Station.Name} - ${json.Station.ProvinceName}`
+          : `${loc.name} - ${loc.province}`;
+        $("stationName").innerText = stationName;
 
         const rawData = Array.isArray(json.Forecasts) ? json.Forecasts : [];
+        // ForecastHour = 99 là dự báo cả ngày
+        const hourly = rawData.filter((x) => x.ForecastHour !== 99);
+        const daily = rawData.filter((x) => x.ForecastHour === 99);
 
-        // Lọc dữ liệu theo giờ & theo ngày (ForecastHour = 99 là dự báo ngày)
-        const hourly = rawData.filter(x => x.ForecastHour !== 99);
-        const daily = rawData.filter(x => x.ForecastHour === 99);
-
-        if (hourly.length > 0) {
-          document.getElementById("currentDateText").innerText = `Dự báo ngày ${formatDateString(hourly[0].ForecastDate)}`;
-        }
+        const firstDate = (hourly[0] || daily[0] || {}).ForecastDate;
+        $("currentDateText").innerText = firstDate ? `Dự báo ngày ${formatDateString(firstDate)}` : "--/--/----";
 
         renderTodayForecast(hourly);
         render10DaysForecast(daily);
-
       } catch (err) {
+        if (err.name === "AbortError" || seq !== requestSeq) return;
         console.error("Lỗi tải dữ liệu thời tiết:", err);
-        document.getElementById("stationName").innerText = "Không thể tải dữ liệu";
+        showError(loc);
       }
     }
 
-    // Khởi chạy
-    fetchWeatherData();
+    function selectLocation(id, { save = true } = {}) {
+      const loc = LOCATIONS.find((l) => l.id === id) || LOCATIONS.find((l) => l.id === DEFAULT_LOCATION_ID);
+      currentLocation = loc;
+      $("locationSelect").value = loc.id;
+
+      if (save && REMEMBER_LAST_LOCATION && loc.id !== "custom") safeStorage("set", loc.id);
+
+      // Cập nhật link để chia sẻ được: ?loc=thuan-hoa
+      if (loc.id !== "custom") {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("lat");
+        url.searchParams.delete("lon");
+        url.searchParams.set("loc", loc.id);
+        try { history.replaceState(null, "", url); } catch (e) { /* bỏ qua (vd: mở bằng file://) */ }
+      }
+
+      loadWeather();
+    }
+
+    function initLocationPicker() {
+      const select = $("locationSelect");
+      select.innerHTML = LOCATIONS
+        .map((l) => `<option value="${esc(l.id)}">${esc(l.name)} (${esc(l.province)})</option>`)
+        .join("");
+
+      select.addEventListener("change", () => selectLocation(select.value));
+
+      // Nút "Thử lại" (được tạo động)
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#btnRetry")) loadWeather();
+      });
+
+      // Thứ tự ưu tiên: ?loc= → ?lat&lon cũ → lần chọn trước → Vinh Phú
+      const fromUrl = urlParams.get("loc");
+      const saved = REMEMBER_LAST_LOCATION ? safeStorage("get") : null;
+      let initialId = DEFAULT_LOCATION_ID;
+      if (LOCATIONS.some((l) => l.id === fromUrl)) initialId = fromUrl;
+      else if (LOCATIONS.some((l) => l.id === "custom")) initialId = "custom";
+      else if (LOCATIONS.some((l) => l.id === saved)) initialId = saved;
+
+      selectLocation(initialId, { save: false });
+    }
+
+    initLocationPicker();
 
     // ==========================================
     // TÍCH HỢP PWA (AUTOMATIC INLINE PWA SETUP)
@@ -364,16 +610,14 @@
       ]
     };
 
-    // Dynamic Manifest URL Injection
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
     const manifestURL = URL.createObjectURL(manifestBlob);
-    const linkManifest = document.createElement('link');
-    linkManifest.rel = 'manifest';
+    const linkManifest = document.createElement("link");
+    linkManifest.rel = "manifest";
     linkManifest.href = manifestURL;
     document.head.appendChild(linkManifest);
 
-    // Register Inline Service Worker
-    if ('serviceWorker' in navigator) {
+    if ("serviceWorker" in navigator) {
       const swCode = `
         const CACHE_NAME = 'weather-pwa-v1';
         self.addEventListener('install', e => {
@@ -383,31 +627,28 @@
           e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
         });
       `;
-      const swBlob = new Blob([swCode], { type: 'text/javascript' });
+      const swBlob = new Blob([swCode], { type: "text/javascript" });
       const swURL = URL.createObjectURL(swBlob);
 
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register(swURL).catch(err => console.log('SW Registration error:', err));
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(swURL).catch((err) => console.log("SW Registration error:", err));
       });
     }
 
-    // Prompt Cài Đặt PWA
     let deferredPrompt;
-    const btnInstall = document.getElementById('btnInstall');
+    const btnInstall = $("btnInstall");
 
-    window.addEventListener('beforeinstallprompt', (e) => {
+    window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      btnInstall.style.display = 'block';
+      btnInstall.style.display = "block";
     });
 
-    btnInstall.addEventListener('click', async () => {
+    btnInstall.addEventListener("click", async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          btnInstall.style.display = 'none';
-        }
+        if (outcome === "accepted") btnInstall.style.display = "none";
         deferredPrompt = null;
       }
     });
